@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather App</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+  font-family:'Poppins',sans-serif;
+}
+
+body{
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  color:#fff;
+}
+
+.app{
+  width:350px;
+  border-radius:25px;
+  padding:25px;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(20px);
+  box-shadow:0 20px 50px rgba(0,0,0,0.4);
+  animation:fadeIn 1s ease;
+}
+
+.header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+.time{
+  font-size:14px;
+  opacity:0.7;
+}
+
+.main{
+  text-align:center;
+}
+
+.icon{
+  font-size:70px;
+  animation:float 3s ease-in-out infinite;
+}
+
+.temp{
+  font-size:48px;
+  font-weight:600;
+}
+
+.condition{
+  font-size:18px;
+  opacity:0.8;
+}
+
+.details{
+  display:flex;
+  justify-content:space-between;
+  margin-top:20px;
+}
+
+.card{
+  flex:1;
+  margin:5px;
+  padding:10px;
+  border-radius:15px;
+  background:rgba(255,255,255,0.1);
+  text-align:center;
+  transition:0.3s;
+}
+
+.card:hover{
+  transform:scale(1.05);
+  background:rgba(255,255,255,0.2);
+}
+
+@keyframes float{
+  0%{transform:translateY(0);}
+  50%{transform:translateY(-10px);}
+  100%{transform:translateY(0);}
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+  <div class="header">
+    <h2>Weather, Mohania</h2>
+    <div class="time" id="time">--</div>
+  </div>
+
+  <div class="main">
+    <div class="icon" id="icon">⛅</div>
+    <div class="temp" id="temp">--°C</div>
+    <div class="condition" id="condition">Loading...</div>
+  </div>
+
+  <div class="details">
+    <div class="card">
+      <span>Wind</span>
+      <strong id="wind">--</strong>
+    </div>
+    <div class="card">
+      <span>Humidity</span>
+      <strong id="humidity">--</strong>
+    </div>
+  </div>
+</div>
+
+<script>
+async function ankit() {
+    let latitude = 25.166819;
+    let longitude = 83.617294;
+
+    let url = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true&hourly=relativehumidity_2m`;
+
+    let response = await fetch(url);
+    let data = await response.json();
+
+    console.log("Mohania Data:", data);
+
+    // 🌡 Temperature
+    document.getElementById("temp").innerText =
+        data.current_weather.temperature + "°C";
+
+    // 🌬 Wind
+    document.getElementById("wind").innerText =
+        data.current_weather.windspeed + " km/h";
+
+    // 💧 Humidity
+    document.getElementById("humidity").innerText =
+        data.hourly.relativehumidity_2m[0] + "%";
+
+    // 🌤 Weather Condition
+    let code = data.current_weather.weathercode;
+    let condition = "";
+    let icon = "";
+
+    if (code === 0) {
+        condition = "Clear Sky 🩵";
+        icon = "☀️";
+    }
+    else if (code <= 3) {
+        condition = "Cloudy ⛅";
+        icon = "⛅";
+    }
+    else if (code >= 45 && code <= 48) {
+        condition = "Fog 🌫️";
+        icon = "🌫️";
+    }
+    else if (code >= 51 && code <= 67) {
+        condition = "Rain 🌧️";
+        icon = "🌧️";
+    }
+    else if (code >= 71 && code <= 77) {
+        condition = "Snow ❄️";
+        icon = "❄️";
+    }
+    else if (code === 95) {
+        condition = "Thunderstorm ⛈️";
+        icon = "⛈️";
+    }
+
+    document.getElementById("condition").innerText = condition;
+    document.getElementById("icon").innerText = icon;
+}
+
+ankit();
+
+
+// ⏰ Live Clock
+// function updateTime() {
+//     let now = new Date();
+//     document.getElementById("time").innerText =
+//         now.toLocaleTimeString();
+// }
+setInterval(updateTime, 1000);
+updateTime();
+
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
